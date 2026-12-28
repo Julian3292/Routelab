@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>RouteLab</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b64c8"><meta name="color-scheme" content="light dark">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+:root{--bg:#eef1f5;--sf:#fff;--tx:#14202e;--mu:#5a6879;--ln:#d8dee7;--hw:#1b64c8;--lr:#c98a00;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1620;--sf:#16212d;--tx:#e6edf5;--mu:#8c9bad;--ln:#26354a;--hw:#5ea2ff;--lr:#ffc23d;--on:#0c1622}.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.9)}}
+body{font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tx);background:var(--bg);overflow:hidden}
+#map{position:fixed;inset:0}.pin{font-size:28px;line-height:1;background:none;border:0}
+#top{position:fixed;z-index:500;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top,0px));background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:8px;box-shadow:0 6px 24px #0003}
+.in{display:flex;gap:6px;margin:4px 0}
+input,select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font:inherit}
+button{font:inherit;cursor:pointer}.btn{background:var(--hw);color:var(--on);border:0;border-radius:10px;padding:10px 14px;font-weight:700}
+#sg{list-style:none;margin:0;padding:0;max-height:30vh;overflow:auto}#sg li{padding:9px 6px;border-top:1px solid var(--ln);font-size:13.5px}
+#msg{margin:2px 2px 0;font-size:13px;color:var(--lr)}#msg:empty{display:none}
+#sheet{position:fixed;z-index:500;left:0;right:0;bottom:0;background:var(--sf);border-radius:22px 22px 0 0;box-shadow:0 -8px 28px #0004;max-height:58vh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom,0px)}
+#sheet.min{max-height:118px}#sheet.min #tabs,#sheet.min .pg{display:none}
+#grab{padding:8px 14px 4px;cursor:pointer}#grab:before{content:"";display:block;width:42px;height:5px;border-radius:3px;background:var(--ln);margin:0 auto 6px}
+#sm{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;gap:4px;min-height:40px}#sm b{display:block;font-size:17px}#sm span{font-size:12px;color:var(--mu)}
+#tabs{display:flex;gap:6px;padding:6px 14px}#tabs button{flex:1;border:1px solid var(--ln);background:var(--bg);color:var(--tx);border-radius:10px;padding:7px}
+#tabs .on{background:var(--hw);color:var(--on);border-color:var(--hw)}
+.pg{overflow:auto;padding:4px 14px 14px;display:none}.pg.on{display:block}
+h3{font-size:16px;margin:14px 0 4px}.note{font-size:12.5px;color:var(--mu);margin:4px 0}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mode{border:1px solid var(--ln);background:var(--sf);color:var(--tx);border-radius:14px;padding:10px 8px;text-align:left}
+.mode.on{border-color:var(--hw);box-shadow:0 0 0 2px var(--hw) inset}.mode b{display:block;margin-bottom:2px}.mode span{display:block;font-size:12.5px;color:var(--mu)}
+.row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--ln)}.nm{flex:1}
+input[type=checkbox]{width:21px;height:21px;flex:none;accent-color:var(--hw)}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.f{font-size:12px;color:var(--mu);display:block}
+.g2{display:grid;gap:8px;margin:12px 0}.lnk{background:none;border:0;color:var(--hw);text-decoration:underline;padding:0}
+ul{padding-left:18px;margin:6px 0}li{margin:4px 0}
+.poi{display:flex;gap:10px;align-items:center;margin:8px 0;color:var(--tx);text-decoration:none}.poi img{width:64px;height:48px;object-fit:cover;border-radius:8px}
+#ov{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;padding:24px;z-index:900}#ov[hidden]{display:none}
+#ov div{background:var(--sf);border-radius:22px;padding:24px;text-align:center;max-width:340px}#ov h3{font-size:23px;color:var(--lr)}
+.bd{font-size:11.5px;padding:1px 7px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}.ok{color:#1a8f4d}.est{color:var(--lr)}.unk{color:#d33}.free{color:var(--mu)}@media(prefers-color-scheme:dark){.ok{color:#4ade80}.unk{color:#ff7b7b}}
+</style></head><body>
+<div id="map"></div>
+<div id="top">
+<div class="in"><input id="q1" placeholder="Start: Ort eingeben" enterkeyhint="search"><button class="btn" id="gps">Standort</button></div>
+<div class="in"><input id="q2" placeholder="Ziel: Ort eingeben oder Karte antippen" enterkeyhint="search"></div>
+<ul id="sg"></ul><div id="msg"></div></div>
+<div id="sheet">
+<div id="grab"><div id="sm"></div></div>
+<div id="tabs"><button class="on" data-p="0">Route</button><button data-p="1">Briefing</button><button data-p="2">Mehr</button></div>
+<div class="pg on" id="p0"><div class="modes" id="modes"></div><h3>Auf deiner Route</h3>
+<p class="note">Haken entfernen: Die Strecke wird umfahren und alles neu berechnet.</p>
+<div id="costs"><p class="note">Start und Ziel wählen: Ort eingeben, Standort nutzen oder auf die Karte tippen.</p></div>
+<p class="note">Preise: ✔ geprüft = amtliche Tarife (Österreich, A13 Brenner, A22). ≈ geschätzt = Durchschnittswert pro km oder Jahresvignette. ? unbekannt = laut Kartendaten mautpflichtig, aber kein Preis hinterlegt. Die Mautkennzeichnung stammt aus OpenStreetMap und kann besonders außerhalb Europas lückenhaft sein. Angaben ohne Gewähr.</p></div>
+<div class="pg" id="p1"><div id="brief"><p class="note">Das Briefing erscheint, sobald eine Route berechnet ist.</p></div>
+<label class="row"><input type="checkbox" id="poi"><span class="nm">Sehenswürdigkeiten entlang der Route</span></label><div id="poil"></div></div>
+<div class="pg" id="p2">
+<div class="g3"><div><label class="f" for="cs">Verbrauch l/100 km</label><input id="cs" type="number" step="0.1" min="1" value="6.5"></div>
+<div><label class="f" for="fx">Kraftstoff</label><select id="fx"><option value="d">Diesel</option><option value="s">Super</option></select></div>
+<div><label class="f" for="pr">Preis €/l</label><input id="pr" type="number" step="0.01" min="0" value="1.65"></div></div>
+<label class="row"><input type="checkbox" id="vg"><span class="nm">Österreich-Vignette habe ich schon</span></label>
+<div class="g2"><button class="btn" id="nv">Navigation starten</button><button class="btn" id="gx">GPX exportieren</button><button class="btn" id="gg">In Google Maps öffnen</button></div>
+<p class="note">Google Maps bekommt bis zu 8 Zwischenpunkte der Route und kann leicht abweichen. Für exakt dieselbe Strecke die GPX-Datei verwenden.</p>
+<h3>Müdigkeitswächter</h3>
+<label class="row"><input type="checkbox" id="fon" checked><span class="nm">Pausen-Erinnerung mit Ton und Vibration</span></label>
+<div class="g3" style="grid-template-columns:1fr 1fr"><select id="fiv" aria-label="Intervall"><option value="90">alle 1,5 h</option><option value="120" selected>alle 2 h</option><option value="150">alle 2,5 h</option></select><button class="btn" id="go">Pausen-Timer starten</button></div>
+<p class="note" id="cd"></p><p class="note">Der Timer startet auch mit der Navigation. <button class="lnk" id="test">Alarm testen</button></p></div>
+</div>
+<div id="ov" hidden><div><h3>Zeit für eine Pause</h3><p>Halte am nächsten Rastplatz an, geh ein paar Schritte und trink etwas.</p><button class="btn" id="ok">Okay, ich halte an</button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="app.js"></script>
+</body></html>
