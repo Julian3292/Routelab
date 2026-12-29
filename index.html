@@ -1,69 +1,95 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><title>RouteLab</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1b64c8"><meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#2f6df6"><meta name="color-scheme" content="light dark">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="maplibre-gl.css">
 <style>
-*{box-sizing:border-box}html,body{height:100%;margin:0}
-:root{--bg:#eef1f5;--sf:#fff;--tx:#14202e;--mu:#5a6879;--ln:#d8dee7;--hw:#1b64c8;--lr:#c98a00;--on:#fff}
-@media(prefers-color-scheme:dark){:root{--bg:#0e1620;--sf:#16212d;--tx:#e6edf5;--mu:#8c9bad;--ln:#26354a;--hw:#5ea2ff;--lr:#ffc23d;--on:#0c1622}.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.9)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{height:100%;margin:0}
+:root{--bg:#f3f5f9;--sf:#fff;--tx:#0f1722;--mu:#667085;--ln:#e6e9ef;--hw:#2f6df6;--lr:#f5a300;--ok:#16a34a;--bad:#e5484d;--on:#fff;--sh:0 10px 32px rgba(15,23,34,.16)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d131c;--sf:#161e2a;--tx:#eef2f7;--mu:#97a3b6;--ln:#273244;--hw:#6b9bff;--lr:#ffc247;--ok:#4ade80;--bad:#ff7b7b;--on:#0b1220;--sh:0 10px 32px rgba(0,0,0,.55)}}
 body{font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tx);background:var(--bg);overflow:hidden}
-#map{position:fixed;inset:0}.pin{font-size:28px;line-height:1;background:none;border:0}
-#top{position:fixed;z-index:500;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top,0px));background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:8px;box-shadow:0 6px 24px #0003}
-.in{display:flex;gap:6px;margin:4px 0}
-input,select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font:inherit}
-button{font:inherit;cursor:pointer}.btn{background:var(--hw);color:var(--on);border:0;border-radius:10px;padding:10px 14px;font-weight:700}
-#sg{list-style:none;margin:0;padding:0;max-height:30vh;overflow:auto}#sg li{padding:9px 6px;border-top:1px solid var(--ln);font-size:13.5px}
-#msg{margin:2px 2px 0;font-size:13px;color:var(--lr)}#msg:empty{display:none}
-#sheet{position:fixed;z-index:500;left:0;right:0;bottom:0;background:var(--sf);border-radius:22px 22px 0 0;box-shadow:0 -8px 28px #0004;max-height:58vh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom,0px)}
-#sheet.min{max-height:118px}#sheet.min #tabs,#sheet.min .pg{display:none}
-#grab{padding:8px 14px 4px;cursor:pointer}#grab:before{content:"";display:block;width:42px;height:5px;border-radius:3px;background:var(--ln);margin:0 auto 6px}
-#sm{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;gap:4px;min-height:40px}#sm b{display:block;font-size:17px}#sm span{font-size:12px;color:var(--mu)}
-#tabs{display:flex;gap:6px;padding:6px 14px}#tabs button{flex:1;border:1px solid var(--ln);background:var(--bg);color:var(--tx);border-radius:10px;padding:7px}
-#tabs .on{background:var(--hw);color:var(--on);border-color:var(--hw)}
-.pg{overflow:auto;padding:4px 14px 14px;display:none}.pg.on{display:block}
-h3{font-size:16px;margin:14px 0 4px}.note{font-size:12.5px;color:var(--mu);margin:4px 0}
-.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.mode{border:1px solid var(--ln);background:var(--sf);color:var(--tx);border-radius:14px;padding:10px 8px;text-align:left}
-.mode.on{border-color:var(--hw);box-shadow:0 0 0 2px var(--hw) inset}.mode b{display:block;margin-bottom:2px}.mode span{display:block;font-size:12.5px;color:var(--mu)}
-.row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--ln)}.nm{flex:1}
-input[type=checkbox]{width:21px;height:21px;flex:none;accent-color:var(--hw)}
-.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.f{font-size:12px;color:var(--mu);display:block}
-.g2{display:grid;gap:8px;margin:12px 0}.lnk{background:none;border:0;color:var(--hw);text-decoration:underline;padding:0}
-ul{padding-left:18px;margin:6px 0}li{margin:4px 0}
-.poi{display:flex;gap:10px;align-items:center;margin:8px 0;color:var(--tx);text-decoration:none}.poi img{width:64px;height:48px;object-fit:cover;border-radius:8px}
-#ov{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;padding:24px;z-index:900}#ov[hidden]{display:none}
-#ov div{background:var(--sf);border-radius:22px;padding:24px;text-align:center;max-width:340px}#ov h3{font-size:23px;color:var(--lr)}
-.bd{font-size:11.5px;padding:1px 7px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}.ok{color:#1a8f4d}.est{color:var(--lr)}.unk{color:#d33}.free{color:var(--mu)}@media(prefers-color-scheme:dark){.ok{color:#4ade80}.unk{color:#ff7b7b}}
+#map{position:fixed;inset:0}button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+#top{position:fixed;z-index:6;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));background:var(--sf);border-radius:20px;box-shadow:var(--sh);padding:4px 8px}
+.fld{display:flex;align-items:center;gap:12px;padding:0 6px}.fld+.fld{border-top:1px solid var(--ln)}
+.fld i{width:12px;height:12px;border-radius:50%;border:3px solid var(--hw);flex:none}.fld.e i{border-color:var(--bad);background:var(--bad)}
+.fld input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--tx);font:inherit;font-size:16px;padding:13px 0}
+#gps{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--hw)}
+#sg{list-style:none;margin:0;padding:0;max-height:34vh;overflow:auto}#sg li{padding:11px 8px;border-top:1px solid var(--ln);font-size:14px}
+#msg{font-size:13px;color:var(--lr);padding:0 8px 6px}#msg:empty{display:none}
+#hint{position:fixed;z-index:5;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--sf);border-radius:18px;padding:14px 16px;box-shadow:var(--sh);color:var(--mu)}body.has #hint{display:none}
+#sheet{position:fixed;z-index:5;left:0;right:0;bottom:0;height:240px;display:none;flex-direction:column;background:var(--sf);border-radius:28px 28px 0 0;box-shadow:var(--sh);padding-bottom:env(safe-area-inset-bottom,0px)}body.has #sheet{display:flex}
+#grab{padding:10px 0 8px;cursor:grab;touch-action:none;flex:none}.bar{display:block;width:44px;height:5px;border-radius:3px;background:var(--ln);margin:0 auto}
+#sm{padding:0 18px;flex:none}.tm{font-size:30px;font-weight:800;letter-spacing:-.02em}.tm small{display:block;font-size:13px;font-weight:500;color:var(--mu);letter-spacing:0}
+.kpi{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;margin-top:10px}.kpi>div{background:var(--bg);border-radius:14px;padding:8px 10px}.kpi span{display:block;font-size:12px;color:var(--mu)}.kpi b{font-size:17px}.kpi small{color:var(--mu);font-size:11px;margin-left:4px}
+.kpi .tot{background:color-mix(in srgb,var(--hw) 14%,transparent)}.kpi .tot b{color:var(--hw);font-size:19px}
+#cta{margin:12px 18px 6px;flex:none;background:var(--ok);color:#fff;font-weight:700;font-size:17px;padding:14px;border-radius:16px}
+#tabs{display:flex;gap:2px;padding:4px 14px 0;border-bottom:1px solid var(--ln);flex:none}#tabs button{flex:1;padding:10px 2px;font-weight:600;font-size:14px;color:var(--mu);border-bottom:3px solid transparent}#tabs .on{color:var(--hw);border-color:var(--hw)}
+[data-s="0"] #tabs,[data-s="0"] .pg{display:none}
+.pg{display:none;overflow:auto;flex:1;padding:12px 16px 28px}.pg.on{display:block}
+h3{font-size:18px;margin:2px 0 6px}h4{font-size:13px;color:var(--mu);margin:16px 0 6px;font-weight:600}
+.note{display:block;font-size:12.5px;color:var(--mu);margin:2px 0}
+.modes{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}.mode{flex:none;min-width:138px;text-align:left;border:1px solid var(--ln);border-radius:16px;padding:10px 12px;background:var(--sf)}.mode.on{border-color:var(--hw);box-shadow:0 0 0 2px var(--hw) inset}.mode b{display:block;font-size:13px;color:var(--mu)}.mode strong{font-size:20px;display:block}.mode span{display:block;font-size:12.5px;color:var(--mu)}.mode .t{color:var(--tx);font-weight:700;margin-top:2px}
+.grp{background:var(--bg);border-radius:18px;padding:4px 14px;margin:12px 0}.gh{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--ln);font-size:16px}.gh .nm{flex:1;font-weight:700}
+.row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--ln)}.grp .row:last-child{border:0}.nm{flex:1;min-width:0}.pr{text-align:right}.pr b{display:block}
+.fg{width:26px;height:19px;border-radius:4px;object-fit:cover;box-shadow:0 0 0 1px #0002;flex:none}
+.sw{appearance:none;-webkit-appearance:none;width:46px;height:28px;border-radius:99px;background:var(--ln);position:relative;flex:none;transition:.2s;border:0;margin:0}.sw:checked{background:var(--hw)}.sw:before{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px #0004}.sw:checked:before{left:21px}.sw:disabled{opacity:.45}
+.bd{font-size:11.5px;padding:1px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}.ok{color:var(--ok)}.est{color:var(--lr)}.unk{color:var(--bad)}.free{color:var(--mu)}
+.sum{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 4px;border-top:1px solid var(--ln)}
+.wr{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--ln);cursor:pointer}.wi{font-size:26px}
+ul{padding-left:18px;margin:6px 0}li{margin:5px 0}
+.f{font-size:13px;color:var(--mu);display:block;margin:12px 0 4px}
+input[type=number],select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font:inherit}
+input[type=range]{width:100%;accent-color:var(--hw)}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.g2{display:grid;gap:10px;margin:14px 0}
+.btn{background:var(--hw);color:var(--on);border-radius:14px;padding:13px 14px;font-weight:700}.lnk{color:var(--hw);text-decoration:underline}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.chip{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:99px;border:1px solid var(--ln);font-size:13px;color:var(--mu)}.chip.on{border-color:var(--hw);color:var(--tx);background:color-mix(in srgb,var(--hw) 12%,transparent)}.chip i{width:10px;height:10px;border-radius:50%}
+.poi{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--ln)}.poi img{width:64px;height:52px;object-fit:cover;border-radius:10px;flex:none}.poi i{width:64px;height:52px;border-radius:10px;flex:none;opacity:.25}.gmb{color:var(--hw);font-weight:700;font-size:13px;text-decoration:none}
+.pin{width:24px;height:24px;border-radius:50%;border:4px solid #fff;box-shadow:0 2px 8px #0006}.pin.s{background:var(--hw)}.pin.e{background:var(--bad);width:30px;height:30px}
+.pd{width:17px;height:17px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 5px #0007;cursor:pointer}
+.wxm{background:var(--sf);color:var(--tx);border-radius:14px;padding:5px 9px;font-size:12px;text-align:center;box-shadow:var(--sh);white-space:nowrap}
+.car{width:46px;height:46px;border-radius:50%;background:var(--hw);border:4px solid #fff;box-shadow:0 3px 12px #0008;position:relative}.car:after{content:"";position:absolute;left:50%;top:7px;margin-left:-8px;border:8px solid transparent;border-bottom:16px solid #fff;border-top:0}
+.pp button{background:var(--hw);color:var(--on);border-radius:10px;padding:8px 12px;font-weight:700;margin:2px}.maplibregl-popup-content{border-radius:14px;padding:10px 12px;color:#111}
+body.nav #top,body.nav #sheet,body.nav #hint{display:none!important}
+#nav{position:fixed;inset:0;z-index:20;pointer-events:none}#nav>*{pointer-events:auto}#nav [hidden]{display:none}
+#nb{position:absolute;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top,0px));background:#0f6b36;color:#fff;border-radius:22px;padding:14px 16px;display:flex;align-items:center;gap:14px;box-shadow:var(--sh)}
+#ni{font-size:50px;line-height:1;width:58px;text-align:center}#nd{display:block;font-size:30px;font-weight:800}#ns{display:block;font-size:15px;opacity:.92}
+#nto{position:absolute;left:20px;right:20px;top:calc(122px + env(safe-area-inset-top,0px));background:var(--sf);color:var(--tx);border-radius:14px;padding:8px 12px;font-size:13px;text-align:center;box-shadow:var(--sh)}
+#nm{position:absolute;right:14px;top:calc(170px + env(safe-area-inset-top,0px));width:46px;height:46px;border-radius:50%;background:var(--sf);box-shadow:var(--sh);font-size:20px}
+#nc{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100px + env(safe-area-inset-bottom,0px));background:var(--hw);color:var(--on);padding:12px 20px;border-radius:99px;font-weight:700;box-shadow:var(--sh)}
+#nf{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));background:var(--sf);border-radius:24px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;box-shadow:var(--sh)}
+#nf b{display:block;font-size:20px}#nf span{font-size:12px;color:var(--mu)}#nx{background:var(--bad);color:#fff;font-weight:700;border-radius:14px;padding:12px 16px}
+#ov{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;padding:24px;z-index:900}#ov[hidden]{display:none}#ov div{background:var(--sf);border-radius:24px;padding:24px;text-align:center;max-width:340px}#ov h3{font-size:24px;color:var(--lr)}
 </style></head><body>
 <div id="map"></div>
 <div id="top">
-<div class="in"><input id="q1" placeholder="Start: Ort eingeben" enterkeyhint="search"><button class="btn" id="gps">Standort</button></div>
-<div class="in"><input id="q2" placeholder="Ziel: Ort eingeben oder Karte antippen" enterkeyhint="search"></div>
+<div class="fld"><i></i><input id="q1" placeholder="Start" enterkeyhint="search" autocomplete="off"><button id="gps" aria-label="Mein Standort"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button></div>
+<div class="fld e"><i></i><input id="q2" placeholder="Wohin?" enterkeyhint="search" autocomplete="off"></div>
 <ul id="sg"></ul><div id="msg"></div></div>
-<div id="sheet">
-<div id="grab"><div id="sm"></div></div>
-<div id="tabs"><button class="on" data-p="0">Route</button><button data-p="1">Briefing</button><button data-p="2">Mehr</button></div>
-<div class="pg on" id="p0"><div class="modes" id="modes"></div><h3>Auf deiner Route</h3>
-<p class="note">Haken entfernen: Die Strecke wird umfahren und alles neu berechnet.</p>
-<div id="costs"><p class="note">Start und Ziel wählen: Ort eingeben, Standort nutzen oder auf die Karte tippen.</p></div>
-<p class="note">Preise: ✔ geprüft = amtliche Tarife (Österreich, A13 Brenner, A22). ≈ geschätzt = Durchschnittswert pro km oder Jahresvignette. ? unbekannt = laut Kartendaten mautpflichtig, aber kein Preis hinterlegt. Die Mautkennzeichnung stammt aus OpenStreetMap und kann besonders außerhalb Europas lückenhaft sein. Angaben ohne Gewähr.</p></div>
-<div class="pg" id="p1"><div id="brief"><p class="note">Das Briefing erscheint, sobald eine Route berechnet ist.</p></div>
-<label class="row"><input type="checkbox" id="poi"><span class="nm">Sehenswürdigkeiten entlang der Route</span></label><div id="poil"></div></div>
-<div class="pg" id="p2">
-<div class="g3"><div><label class="f" for="cs">Verbrauch l/100 km</label><input id="cs" type="number" step="0.1" min="1" value="6.5"></div>
-<div><label class="f" for="fx">Kraftstoff</label><select id="fx"><option value="d">Diesel</option><option value="s">Super</option></select></div>
-<div><label class="f" for="pr">Preis €/l</label><input id="pr" type="number" step="0.01" min="0" value="1.65"></div></div>
-<label class="row"><input type="checkbox" id="vg"><span class="nm">Österreich-Vignette habe ich schon</span></label>
-<div class="g2"><button class="btn" id="nv">Navigation starten</button><button class="btn" id="gx">GPX exportieren</button><button class="btn" id="gg">In Google Maps öffnen</button></div>
-<p class="note">Google Maps bekommt bis zu 8 Zwischenpunkte der Route und kann leicht abweichen. Für exakt dieselbe Strecke die GPX-Datei verwenden.</p>
-<h3>Müdigkeitswächter</h3>
-<label class="row"><input type="checkbox" id="fon" checked><span class="nm">Pausen-Erinnerung mit Ton und Vibration</span></label>
-<div class="g3" style="grid-template-columns:1fr 1fr"><select id="fiv" aria-label="Intervall"><option value="90">alle 1,5 h</option><option value="120" selected>alle 2 h</option><option value="150">alle 2,5 h</option></select><button class="btn" id="go">Pausen-Timer starten</button></div>
+<div id="hint">Tippe auf die Karte oder gib Start und Ziel ein. Danach siehst du Route, Maut, Sprit und Sehenswertes.</div>
+<div id="sheet" data-s="1">
+<div id="grab"><span class="bar"></span></div>
+<div id="sm"></div><button id="cta">Navigation starten</button>
+<div id="tabs"><button class="on">Route</button><button>Briefing</button><button>Sehenswertes</button><button>Mehr</button></div>
+<div class="pg on" id="p0"><div class="modes" id="modes"></div><div id="costs"></div>
+<p class="note">Schalter aus: Die Strecke wird umfahren, und deine Wahl bleibt gespeichert, auch wenn du Start oder Ziel änderst. ✔ geprüft = amtliche Tarife (Österreich, A13 Brenner, A22). ≈ geschätzt = Durchschnittswert. ? unbekannt = laut Kartendaten mautpflichtig, aber kein Preis hinterlegt. Die Mautkennzeichnung stammt aus OpenStreetMap und kann lückenhaft sein. Angaben ohne Gewähr.</p></div>
+<div class="pg" id="p1"><div id="brief"><p class="note">Das Briefing erscheint, sobald eine Route berechnet ist.</p></div></div>
+<div class="pg" id="p2"><label class="f" for="rad">Umkreis um die Route: <b id="radv">5 km</b></label><input id="rad" type="range" min="1" max="30" value="5">
+<div class="chips" id="cats"></div><p class="note" id="poic">Wird geladen, sobald eine Route berechnet ist.</p><div id="poil"></div></div>
+<div class="pg" id="p3"><h4>Fahrzeug</h4>
+<div class="g3"><div><label class="f" for="cs">l/100 km</label><input id="cs" type="number" step="0.1" min="1" value="6.5"></div><div><label class="f" for="fx">Kraftstoff</label><select id="fx"><option value="d">Diesel</option><option value="s">Super</option></select></div><div><label class="f" for="pr">Preis €/l</label><input id="pr" type="number" step="0.01" min="0" value="1.65"></div></div>
+<label class="row"><span class="nm">Österreich-Vignette habe ich schon</span><input type="checkbox" class="sw" id="vg"></label>
+<h4>Export</h4><div class="g2"><button class="btn" id="gx">GPX-Datei speichern</button><button class="btn" id="gg">In Google Maps öffnen</button></div>
+<p class="note">Android Auto: Eine PWA kann dort nicht erscheinen. Öffne die Route in Google Maps, das läuft auf Android Auto. Google Maps bekommt bis zu 8 Zwischenpunkte und kann leicht abweichen. Für exakt dieselbe Strecke die GPX-Datei verwenden.</p>
+<h4>Müdigkeitswächter</h4>
+<label class="row"><span class="nm">Pausen-Erinnerung mit Ton und Vibration</span><input type="checkbox" class="sw" id="fon" checked></label>
+<div class="g3" style="grid-template-columns:1fr 1fr;margin-top:8px"><select id="fiv" aria-label="Intervall"><option value="90">alle 1,5 h</option><option value="120">alle 2 h</option><option value="150">alle 2,5 h</option></select><button class="btn" id="go">Pausen-Timer starten</button></div>
 <p class="note" id="cd"></p><p class="note">Der Timer startet auch mit der Navigation. <button class="lnk" id="test">Alarm testen</button></p></div>
 </div>
+<div id="nav" hidden>
+<div id="nb"><div id="ni">↑</div><div><b id="nd">–</b><span id="ns">–</span></div></div><div id="nto" hidden></div>
+<button id="nm" aria-label="Ton">🔊</button><button id="nc" hidden>Zentrieren</button>
+<div id="nf"><div><b id="ne">–</b><span>Ankunft</span></div><div><b id="nr">–</b><span>Rest</span></div><div><b id="nv2">0</b><span>km/h</span></div><button id="nx">Beenden</button></div></div>
 <div id="ov" hidden><div><h3>Zeit für eine Pause</h3><p>Halte am nächsten Rastplatz an, geh ein paar Schritte und trink etwas.</p><button class="btn" id="ok">Okay, ich halte an</button></div></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="app.js"></script>
+<script src="maplibre-gl.js"></script><script src="app.js"></script>
 </body></html>
